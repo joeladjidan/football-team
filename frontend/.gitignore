@@ -1,0 +1,38 @@
+# Node dependencies
+node_modules/
+
+# Angular build / output
+dist/
+out-tsc/
+
+# Angular cache
+.angular/
+.angular/cache/
+
+# Environment and secrets
+.env
+src/environments/*.local.ts
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Coverage
+coverage/
+
+# IDE
+/.idea/
+/.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp
+tmp/
+*.tmp
+
+# End of file
+

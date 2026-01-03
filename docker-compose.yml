@@ -1,0 +1,52 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:rootpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:football}
+      MYSQL_USER: ${MYSQL_USER:football}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:footballpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-app
+    environment:
+      # Datasource settings: allow overrides via environment variables
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/${MYSQL_DATABASE:football}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:${MYSQL_USER:football}}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:${MYSQL_PASSWORD:footballpass}}
+      # Spring profile to use (dev by default). Set to 'prod' in production.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:dev}
+      # JWT secret used by the application. For production, provide a secure value externally.
+      APP_JWT_SECRET: ${APP_JWT_SECRET:ZmFrZS1zZWNyZXQtY2hhbmdlLW1lLXBsZWFzZQ==}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-app
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql_data:
